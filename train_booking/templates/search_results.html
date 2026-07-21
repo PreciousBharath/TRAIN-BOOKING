@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% block title %}Train Search Results - {{ from_city }} to {{ to_city }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-bar-sticky {
+        background: var(--primary); padding: 14px 0; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    .search-mini { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .search-mini .route-display {
+        color: white; font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .search-mini .route-display .arrow { color: var(--secondary); font-size: 20px; }
+    .search-mini .meta { color: rgba(255,255,255,0.8); font-size: 13px; }
+    .search-mini .change-btn {
+        margin-left: auto; background: white; color: var(--primary); border: none;
+        padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .results-layout { display: grid; grid-template-columns: 260px 1fr; gap: 20px; padding: 20px 0; }
+    
+    /* FILTER PANEL */
+    .filter-panel { background: white; border-radius: 12px; padding: 20px; box-shadow: var(--shadow); height: fit-content; }
+    .filter-title { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; }
+    .filter-title a { font-size: 12px; color: var(--secondary); text-decoration: none; }
+    .filter-section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .filter-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .filter-section h4 { font-size: 13px; font-weight: 600; color: var(--gray); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .filter-option { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; font-size: 13px; }
+    .filter-option input { accent-color: var(--primary); }
+
+    /* RESULTS */
+    .results-count { font-size: 14px; color: var(--gray); margin-bottom: 14px; }
+    .results-count strong { color: var(--dark); }
+
+    /* SORT TABS */
+    .sort-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+    .sort-tab { padding: 8px 16px; border: 1.5px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--gray); background: white; transition: all 0.2s; }
+    .sort-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .sort-tab:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* TRAIN CARD */
+    .train-card {
+        background: white; border-radius: 12px; margin-bottom: 14px;
+        box-shadow: var(--shadow); overflow: hidden; transition: all 0.3s;
+        border: 1.5px solid transparent;
+    }
+    .train-card:hover { box-shadow: var(--shadow-lg); border-color: var(--primary); transform: translateY(-2px); }
+    .train-card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .train-number-name { display: flex; align-items: center; gap: 12px; }
+    .train-no-badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; }
+    .train-name { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; color: var(--dark); }
+    .runs-on { font-size: 11px; color: var(--gray); }
+    .train-card-body { padding: 16px 20px; }
+    .time-route { display: flex; align-items: center; gap: 0; margin-bottom: 16px; }
+    .time-point { text-align: center; min-width: 80px; }
+    .time-big { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 800; color: var(--dark); }
+    .time-station { font-size: 12px; color: var(--gray); margin-top: 2px; }
+    .time-line { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 16px; }
+    .time-line .line { width: 100%; height: 2px; background: linear-gradient(to right, var(--primary), var(--secondary)); position: relative; }
+    .time-line .line::before, .time-line .line::after { content: '●'; position: absolute; top: -7px; font-size: 10px; }
+    .time-line .line::before { left: -4px; color: var(--primary); }
+    .time-line .line::after { right: -4px; color: var(--secondary); }
+    .time-line .duration-badge { font-size: 11px; color: var(--gray); background: #f8fafc; border-radius: 10px; padding: 2px 10px; }
+    .class-fares { display: flex; gap: 10px; flex-wrap: wrap; }
+    .fare-box {
+        flex: 1; min-width: 100px; border: 1.5px solid var(--border); border-radius: 10px;
+        padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s;
+        position: relative;
+    }
+    .fare-box:hover { border-color: var(--primary); background: #f0f7ff; }
+    .fare-box.selected { border-color: var(--primary); background: #e8f0fe; }
+    .fare-box.unavailable { opacity: 0.4; cursor: not-allowed; }
+    .fare-class { font-size: 12px; font-weight: 700; color: var(--gray); text-transform: uppercase; }
+    .fare-amount { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .fare-seats { font-size: 11px; color: var(--accent); font-weight: 600; }
+    .fare-seats.low { color: var(--danger); }
+    .book-now-btn {
+        background: linear-gradient(135deg, var(--secondary), #e55a00);
+        color: white; border: none; padding: 12px 28px; border-radius: 10px;
+        font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+        font-family: 'Poppins', sans-serif; box-shadow: 0 4px 12px rgba(249,115,22,0.3);
+    }
+    .book-now-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(249,115,22,0.4); }
+    .book-now-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .train-card-footer { padding: 12px 20px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .expand-link { font-size: 12px; color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+
+    .no-trains {
+        background: white; border-radius: 12px; padding: 60px; text-align: center;
+        box-shadow: var(--shadow);
+    }
+    .no-trains .icon { font-size: 60px; margin-bottom: 16px; }
+    .no-trains h3 { font-family: 'Poppins', sans-serif; font-size: 20px; margin-bottom: 8px; }
+    .no-trains p { color: var(--gray); margin-bottom: 24px; }
+
+    @media (max-width: 768px) {
+        .results-layout { grid-template-columns: 1fr; }
+        .filter-panel { display: none; }
+        .time-big { font-size: 18px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- STICKY SEARCH BAR -->
+<div class="search-bar-sticky">
+    <div class="container">
+        <div class="search-mini">
+            <div class="route-display">
+                <span>{{ from_city }}</span>
+                <span class="arrow">⇒</span>
+                <span>{{ to_city }}</span>
+            </div>
+            <div class="meta">
+                <i class="fas fa-calendar"></i> {{ date }} &nbsp;|&nbsp;
+                <i class="fas fa-train"></i> {{ trains|length }} Train(s)
+            </div>
+            <button class="change-btn" onclick="history.back()">✏ Modify Search</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="results-layout">
+        <!-- FILTER PANEL -->
+        <aside class="filter-panel">
+            <div class="filter-title">
+                <span><i class="fas fa-filter"></i> Filters</span>
+                <a href="#">Reset All</a>
+            </div>
+            <div class="filter-section">
+                <h4>Departure Time</h4>
+                <label class="filter-option"><input type="checkbox" checked> 🌅 Early Morning (00–06)</label>
+                <label class="filter-option"><input type="checkbox" checked> 🌄 Morning (06–12)</label>
+                <label class="filter-option"><input type="checkbox" checked> ☀️ Afternoon (12–18)</label>
+                <label class="filter-option"><input type="checkbox" checked> 🌙 Evening (18–24)</label>
+            </div>
+            <div class="filter-section">
+                <h4>Train Type</h4>
+                <label class="filter-option"><input type="checkbox" checked> Rajdhani</label>
+                <label class="filter-option"><input type="checkbox" checked> Shatabdi</label>
+                <label class="filter-option"><input type="checkbox" checked> Duronto</label>
+                <label class="filter-option"><input type="checkbox" checked> Express</label>
+                <label class="filter-option"><input type="checkbox" checked> Mail</label>
+            </div>
+            <div class="filter-section">
+                <h4>Class</h4>
+                <label class="filter-option"><input type="checkbox" checked> Sleeper (SL)</label>
+                <label class="filter-option"><input type="checkbox" checked> AC 3 Tier</label>
+                <label class="filter-option"><input type="checkbox" checked> AC 2 Tier</label>
+            </div>
+            <div class="filter-section">
+                <h4>Availability</h4>
+                <label class="filter-option"><input type="radio" name="avail" checked> All Trains</label>
+                <label class="filter-option"><input type="radio" name="avail"> Available Only</label>
+                <label class="filter-option"><input type="radio" name="avail"> RAC/WL</label>
+            </div>
+        </aside>
+
+        <!-- RESULTS -->
+        <div class="results-main">
+            <div class="results-count">
+                Showing <strong>{{ trains|length }} trains</strong> from {{ from_city }} to {{ to_city }} on {{ date }}
+            </div>
+            <div class="sort-tabs">
+                <button class="sort-tab active">Departure</button>
+                <button class="sort-tab">Duration</button>
+                <button class="sort-tab">Arrival</button>
+                <button class="sort-tab">Price ↑</button>
+                <button class="sort-tab">Availability</button>
+            </div>
+
+            {% if trains %}
+                {% for t in trains %}
+                <div class="train-card">
+                    <div class="train-card-header">
+                        <div class="train-number-name">
+                            <span class="train-no-badge">{{ t.train_no }}</span>
+                            <div>
+                                <div class="train-name">{{ t.train_name }}</div>
+                                <div class="runs-on"><i class="fas fa-calendar-check"></i> Runs on: {{ t.runs_on }}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <span style="font-size:12px;color:var(--accent);background:#d1fae5;padding:4px 10px;border-radius:20px;">
+                                <i class="fas fa-check-circle"></i> Booking Open
+                            </span>
+                        </div>
+                    </div>
+                    <div class="train-card-body">
+                        <div class="time-route">
+                            <div class="time-point">
+                                <div class="time-big">{{ t.departure }}</div>
+                                <div class="time-station">{{ t.from }}</div>
+                            </div>
+                            <div class="time-line">
+                                <div class="line"></div>
+                                <div class="duration-badge">⏱ {{ t.duration }}</div>
+                            </div>
+                            <div class="time-point">
+                                <div class="time-big">{{ t.arrival }}</div>
+                                <div class="time-station">{{ t.to }}</div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;">
+                            <div class="class-fares" style="flex:1;">
+                                {% if t.sl_fare and t.sl_fare > 0 %}
+                                <div class="fare-box" onclick="selectClass(this, '{{ t.train_no }}', 'SL')">
+                                    <div class="fare-class">Sleeper</div>
+                                    <div class="fare-amount">₹{{ t.sl_fare }}</div>
+                                    <div class="fare-seats {% if t.sl_seats < 20 %}low{% endif %}">
+                                        {{ t.sl_seats }} Avbl
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if t.ac3_fare and t.ac3_fare > 0 %}
+                                <div class="fare-box" onclick="selectClass(this, '{{ t.train_no }}', 'AC3')">
+                                    <div class="fare-class">AC 3 Tier</div>
+                                    <div class="fare-amount">₹{{ t.ac3_fare }}</div>
+                                    <div class="fare-seats {% if t.ac3_seats < 20 %}low{% endif %}">
+                                        {{ t.ac3_seats }} Avbl
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if t.ac2_fare and t.ac2_fare > 0 %}
+                                <div class="fare-box" onclick="selectClass(this, '{{ t.train_no }}', 'AC2')">
+                                    <div class="fare-class">AC 2 Tier</div>
+                                    <div class="fare-amount">₹{{ t.ac2_fare }}</div>
+                                    <div class="fare-seats {% if t.ac2_seats < 20 %}low{% endif %}">
+                                        {{ t.ac2_seats }} Avbl
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <button class="book-now-btn" id="book-{{ t.train_no }}" disabled
+                                onclick="bookTrain('{{ t.train_no }}', '{{ date }}')">
+                                🎫 Book Now
+                            </button>
+                        </div>
+                    </div>
+                    <div class="train-card-footer">
+                        <div class="expand-link"><i class="fas fa-info-circle"></i> Train Info & Schedule</div>
+                        <div style="font-size:12px;color:var(--gray);">
+                            <i class="fas fa-shield-alt" style="color:var(--accent)"></i> Secure Booking &nbsp;|&nbsp;
+                            <i class="fas fa-undo" style="color:var(--warning)"></i> Free Cancellation within 4hr
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-trains">
+                    <div class="icon">🚫</div>
+                    <h3>No Trains Found</h3>
+                    <p>No trains available from <strong>{{ from_city }}</strong> to <strong>{{ to_city }}</strong> on {{ date }}.<br>Try a different date or route.</p>
+                    <a href="/" class="btn btn-primary"><i class="fas fa-search"></i> Search Again</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedClass = {};
+
+    function selectClass(el, trainNo, cls) {
+        // Deselect others in same train
+        el.closest('.class-fares').querySelectorAll('.fare-box').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedClass[trainNo] = cls;
+        const btn = document.getElementById('book-' + trainNo);
+        btn.disabled = false;
+        btn.textContent = '🎫 Book ' + cls + ' Now';
+    }
+
+    function bookTrain(trainNo, date) {
+        const cls = selectedClass[trainNo];
+        if (!cls) { alert('Please select a class first'); return; }
+        window.location.href = `/book/${trainNo}?date=${date}&class=${cls}`;
+    }
+
+    document.querySelectorAll('.sort-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.sort-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        });
+    });
+</script>
+{% endblock %}

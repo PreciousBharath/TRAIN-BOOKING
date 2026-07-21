@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Login - RailBook India{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-page { min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 40px 16px; background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%); }
+    .auth-card { background: white; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.1); overflow: hidden; width: 100%; max-width: 900px; display: grid; grid-template-columns: 1fr 1fr; }
+    .auth-left { background: linear-gradient(135deg, var(--primary-dark), var(--primary-light)); padding: 50px 40px; color: white; display: flex; flex-direction: column; justify-content: center; }
+    .auth-left .auth-logo { font-size: 48px; margin-bottom: 20px; }
+    .auth-left h2 { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+    .auth-left p { opacity: 0.85; line-height: 1.7; font-size: 14px; }
+    .auth-features { margin-top: 30px; }
+    .auth-feature { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; }
+    .auth-feature .icon { width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .auth-right { padding: 50px 40px; }
+    .auth-right h3 { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .auth-right .sub { font-size: 14px; color: var(--gray); margin-bottom: 28px; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--gray); font-size: 13px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .demo-box { background: #f0f7ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 14px 18px; margin-top: 16px; font-size: 13px; color: var(--primary); }
+
+    @media (max-width: 768px) {
+        .auth-card { grid-template-columns: 1fr; }
+        .auth-left { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-left">
+            <div class="auth-logo">🚂</div>
+            <h2>Welcome to RailBook India</h2>
+            <p>Your one-stop destination for booking train tickets across India's vast rail network.</p>
+            <div class="auth-features">
+                <div class="auth-feature"><div class="icon">🎫</div> Instant ticket booking</div>
+                <div class="auth-feature"><div class="icon">📱</div> Easy cancellation & refunds</div>
+                <div class="auth-feature"><div class="icon">🔒</div> Secure & encrypted payments</div>
+                <div class="auth-feature"><div class="icon">📋</div> Live PNR status tracking</div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <h3>Sign In to Your Account</h3>
+            <p class="sub">Enter your credentials to access your account</p>
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <a href="#" style="font-size:13px;color:var(--primary);">Forgot Password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+            <div class="divider">or</div>
+            <div style="text-align:center;">
+                <p style="font-size:14px;color:var(--gray);">Don't have an account?</p>
+                <a href="/register" class="btn btn-outline" style="margin-top:10px;width:100%;justify-content:center;">
+                    <i class="fas fa-user-plus"></i> Create New Account
+                </a>
+            </div>
+            <div class="demo-box">
+                <strong>🧪 Demo Credentials:</strong><br>
+                Email: <code>admin@irctc.com</code> | Password: <code>admin123</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

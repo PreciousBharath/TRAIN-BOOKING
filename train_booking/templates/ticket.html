@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}E-Ticket - PNR {{ pnr }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-banner {
+        background: linear-gradient(135deg, #059669, #10b981);
+        color: white; padding: 24px 0; text-align: center;
+    }
+    .success-banner .check-icon { font-size: 48px; margin-bottom: 8px; }
+    .success-banner h1 { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800; }
+    .success-banner p { font-size: 15px; opacity: 0.9; margin-top: 4px; }
+
+    .ticket-wrapper { padding: 30px 0; }
+
+    .ticket-card {
+        background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+        overflow: hidden; max-width: 800px; margin: 0 auto;
+    }
+    /* Ticket header */
+    .ticket-header { background: var(--primary); color: white; padding: 20px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .ticket-header .pnr-box { text-align: right; }
+    .ticket-header .pnr-label { font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+    .ticket-header .pnr-num { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+    .ticket-logo { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 800; }
+
+    /* Journey section */
+    .ticket-journey { padding: 28px; border-bottom: 2px dashed var(--border); position: relative; }
+    .journey-row { display: flex; align-items: center; justify-content: space-between; }
+    .j-station { flex: 1; }
+    .j-station .city-code { font-family: 'Poppins', sans-serif; font-size: 36px; font-weight: 900; color: var(--dark); }
+    .j-station .city-name { font-size: 13px; color: var(--gray); margin-top: 2px; }
+    .j-station .time-date { font-size: 15px; font-weight: 700; color: var(--primary); margin-top: 6px; }
+    .j-middle { text-align: center; flex: 1; }
+    .train-pill { background: var(--primary); color: white; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
+    .arrow-line { font-size: 24px; color: var(--secondary); }
+    .duration-text { font-size: 12px; color: var(--gray); margin-top: 4px; }
+    .j-station.right { text-align: right; }
+
+    /* Perforation line */
+    .ticket-journey::before, .ticket-journey::after {
+        content: ''; position: absolute; width: 30px; height: 30px;
+        background: #f0f4f8; border-radius: 50%; top: 50%;
+        transform: translateY(-50%); z-index: 1;
+    }
+    .ticket-journey::before { left: -15px; }
+    .ticket-journey::after { right: -15px; }
+
+    /* Booking info grid */
+    .booking-info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-bottom: 1px dashed var(--border); }
+    .info-cell { padding: 18px 20px; border-right: 1px dashed var(--border); }
+    .info-cell:last-child { border-right: none; }
+    .info-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .info-value { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; color: var(--dark); }
+    .info-value.highlight { color: var(--primary); }
+
+    /* Passengers table */
+    .passenger-table-section { padding: 20px 28px; border-bottom: 1px dashed var(--border); }
+    .passenger-table-section h3 { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+    .p-table { width: 100%; border-collapse: collapse; }
+    .p-table th { background: var(--light-gray); padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+    .p-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .p-table tr:last-child td { border-bottom: none; }
+    .seat-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+
+    /* Ticket footer */
+    .ticket-footer { padding: 20px 28px; background: var(--light-gray); display: flex; justify-content: space-between; align-items: center; }
+    .fare-total { font-family: 'Poppins', sans-serif; }
+    .fare-total .label { font-size: 12px; color: var(--gray); }
+    .fare-total .amount { font-size: 28px; font-weight: 900; color: var(--primary); }
+    .status-confirmed { background: #d1fae5; color: #065f46; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+
+    /* Action buttons */
+    .ticket-actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+
+    @media print {
+        .navbar, .top-strip, .footer, .flash-container, .ticket-actions, .success-banner { display: none !important; }
+        .ticket-card { box-shadow: none; }
+    }
+    @media (max-width: 768px) {
+        .booking-info { grid-template-columns: repeat(2, 1fr); }
+        .j-station .city-code { font-size: 26px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="success-banner">
+    <div class="check-icon">✅</div>
+    <h1>Booking Confirmed!</h1>
+    <p>Your ticket has been booked successfully. PNR: <strong>{{ pnr }}</strong></p>
+</div>
+
+<div class="ticket-wrapper">
+    <div class="container">
+        <div class="ticket-card" id="ticketCard">
+            <!-- TICKET HEADER -->
+            <div class="ticket-header">
+                <div class="ticket-logo">🚂 RailBook India<br><small style="font-size:11px;font-weight:400;opacity:0.8;">E-Ticket / Electronic Reservation Slip</small></div>
+                <div class="pnr-box">
+                    <div class="pnr-label">PNR Number</div>
+                    <div class="pnr-num">{{ pnr }}</div>
+                </div>
+            </div>
+
+            <!-- JOURNEY DETAILS -->
+            <div class="ticket-journey">
+                <div class="journey-row">
+                    <div class="j-station">
+                        <div class="city-code">{{ train.from[:3].upper() }}</div>
+                        <div class="city-name">{{ train.from }}</div>
+                        <div class="time-date">{{ train.departure }} | {{ date }}</div>
+                    </div>
+                    <div class="j-middle">
+                        <div class="train-pill">{{ train.train_no }} — {{ train.train_name }}</div>
+                        <div class="arrow-line">──────✈──────</div>
+                        <div class="duration-text">⏱ {{ train.duration }}</div>
+                    </div>
+                    <div class="j-station right">
+                        <div class="city-code">{{ train.to[:3].upper() }}</div>
+                        <div class="city-name">{{ train.to }}</div>
+                        <div class="time-date">{{ train.arrival }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOOKING INFO -->
+            <div class="booking-info">
+                <div class="info-cell">
+                    <div class="info-label">Class</div>
+                    <div class="info-value highlight">{{ cls }}</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">Passengers</div>
+                    <div class="info-value">{{ passengers|length }}</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">Quota</div>
+                    <div class="info-value">GENERAL</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">Chart Status</div>
+                    <div class="info-value" style="color:var(--warning);">Not Prepared</div>
+                </div>
+            </div>
+
+            <!-- PASSENGERS TABLE -->
+            <div class="passenger-table-section">
+                <h3>Passenger Details</h3>
+                <table class="p-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Passenger Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Seat No.</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in passengers %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><strong>{{ p.name }}</strong></td>
+                            <td>{{ p.age }}</td>
+                            <td>{{ p.gender }}</td>
+                            <td><span class="seat-badge">{{ cls[0] }}{{ loop.index * 14 + 22 }}</span></td>
+                            <td><span style="color:var(--accent);font-weight:600;">✅ CNF</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TICKET FOOTER -->
+            <div class="ticket-footer">
+                <div class="fare-total">
+                    <div class="label">Total Fare Paid</div>
+                    <div class="amount">₹{{ fare }}</div>
+                </div>
+                <div>
+                    <div class="status-confirmed">✅ CONFIRMED</div>
+                    <div style="font-size:11px;color:var(--gray);text-align:center;margin-top:6px;">Booked: {{ "now" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="ticket-actions">
+            <button class="btn btn-primary" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Ticket
+            </button>
+            <a href="/my_bookings" class="btn btn-outline">
+                <i class="fas fa-ticket-alt"></i> My Bookings
+            </a>
+            <a href="/" class="btn btn-orange">
+                <i class="fas fa-plus"></i> Book Another
+            </a>
+        </div>
+
+        <!-- IMPORTANT NOTES -->
+        <div style="background:white;border-radius:12px;padding:20px;margin-top:20px;box-shadow:var(--shadow);max-width:800px;margin-left:auto;margin-right:auto;">
+            <h4 style="font-family:'Poppins',sans-serif;margin-bottom:12px;color:var(--primary);">📋 Important Instructions</h4>
+            <ul style="font-size:13px;color:var(--gray);line-height:2;padding-left:20px;">
+                <li>Carry original photo ID proof (Aadhaar/PAN/Passport) during travel.</li>
+                <li>This e-ticket is valid only with a valid photo ID of any one passenger.</li>
+                <li>Show this e-ticket on your mobile or as a printout to the TTE.</li>
+                <li>Boarding from the station mentioned in the ticket only.</li>
+                <li>For cancellation, visit My Bookings section.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

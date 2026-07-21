@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}My Profile - RailBook India{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-page { padding: 30px 0 60px; }
+    .profile-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+    .profile-card { background: white; border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; height: fit-content; }
+    .profile-card-header { background: linear-gradient(135deg, var(--primary-dark), var(--primary-light)); padding: 30px 20px; text-align: center; color: white; }
+    .avatar { width: 80px; height: 80px; background: rgba(255,255,255,0.2); border: 3px solid rgba(255,255,255,0.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 14px; }
+    .profile-name { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 700; }
+    .profile-email { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+    .profile-card-body { padding: 20px; }
+    .profile-info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .profile-info-row:last-child { border-bottom: none; }
+    .info-key { color: var(--gray); font-size: 13px; }
+    .info-val { font-weight: 600; }
+    .profile-nav { padding: 10px 0; }
+    .profile-nav a { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; text-decoration: none; color: var(--dark); font-size: 14px; font-weight: 500; transition: all 0.2s; margin-bottom: 4px; }
+    .profile-nav a:hover, .profile-nav a.active { background: var(--light-gray); color: var(--primary); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: var(--shadow); }
+    .stat-card .num { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 900; color: var(--primary); }
+    .stat-card .label { font-size: 12px; color: var(--gray); margin-top: 4px; }
+
+    .section-card { background: white; border-radius: 12px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .section-card h3 { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+
+    @media (max-width: 768px) {
+        .profile-layout { grid-template-columns: 1fr; }
+        .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container profile-page">
+    <div class="profile-layout">
+        <!-- SIDEBAR -->
+        <div>
+            <div class="profile-card">
+                <div class="profile-card-header">
+                    <div class="avatar">👤</div>
+                    <div class="profile-name">{{ user.name }}</div>
+                    <div class="profile-email">{{ user.email }}</div>
+                </div>
+                <div class="profile-card-body">
+                    <div class="profile-info-row">
+                        <span class="info-key"><i class="fas fa-phone"></i> Phone</span>
+                        <span class="info-val">{{ user.phone or 'Not set' }}</span>
+                    </div>
+                    <div class="profile-info-row">
+                        <span class="info-key"><i class="fas fa-birthday-cake"></i> DOB</span>
+                        <span class="info-val">{{ user.dob or 'Not set' }}</span>
+                    </div>
+                    <div class="profile-info-row">
+                        <span class="info-key"><i class="fas fa-venus-mars"></i> Gender</span>
+                        <span class="info-val">{{ user.gender or 'Not set' }}</span>
+                    </div>
+                    <div class="profile-info-row">
+                        <span class="info-key"><i class="fas fa-id-card"></i> User ID</span>
+                        <span class="info-val" style="font-size:12px;">{{ user.id }}</span>
+                    </div>
+                </div>
+                <div class="profile-nav" style="padding:10px 16px;">
+                    <a href="/profile" class="active"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="/my_bookings"><i class="fas fa-ticket-alt"></i> My Bookings</a>
+                    <a href="/pnr_status"><i class="fas fa-search"></i> PNR Status</a>
+                    <a href="/logout" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="num">{{ bookings|length }}</div>
+                    <div class="label">Total Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num">{{ bookings|selectattr('status', 'equalto', 'Confirmed')|list|length }}</div>
+                    <div class="label">Active Tickets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num">₹{{ bookings|sum(attribute='fare') }}</div>
+                    <div class="label">Total Spent</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3><i class="fas fa-clock"></i> Recent Bookings</h3>
+                {% if bookings %}
+                    {% for b in bookings[:5] %}
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+                        <div>
+                            <div style="font-weight:700;font-family:'Poppins',sans-serif;">{{ b.train_name }}</div>
+                            <div style="font-size:13px;color:var(--gray);">{{ b.from }} → {{ b.to }} | {{ b.date }} | {{ b.class }}</div>
+                            <div style="font-size:12px;color:var(--gray);margin-top:2px;">PNR: {{ b.pnr }}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;color:var(--primary);">₹{{ b.fare }}</div>
+                            {% if b.status == 'Confirmed' %}
+                                <span class="status-badge status-confirmed">✅ {{ b.status }}</span>
+                            {% else %}
+                                <span class="status-badge status-cancelled">❌ {{ b.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div style="margin-top:16px;">
+                        <a href="/my_bookings" class="btn btn-outline btn-sm"><i class="fas fa-ticket-alt"></i> View All Bookings</a>
+                    </div>
+                {% else %}
+                    <div style="text-align:center;padding:30px;color:var(--gray);">
+                        <p>No bookings yet. <a href="/" style="color:var(--primary);font-weight:600;">Book your first ticket!</a></p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

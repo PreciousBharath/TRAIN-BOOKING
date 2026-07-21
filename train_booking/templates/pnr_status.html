@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}PNR Status - RailBook India{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pnr-page { padding: 40px 0; }
+    .pnr-hero { background: linear-gradient(135deg, var(--primary-dark), var(--primary-light)); padding: 40px; border-radius: 16px; color: white; text-align: center; margin-bottom: 30px; }
+    .pnr-hero h1 { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .pnr-hero p { opacity: 0.85; margin-bottom: 28px; }
+    .pnr-input-group { display: flex; gap: 0; max-width: 500px; margin: 0 auto; box-shadow: 0 8px 30px rgba(0,0,0,0.2); border-radius: 12px; overflow: hidden; }
+    .pnr-input-group input { flex: 1; padding: 16px 20px; border: none; font-size: 18px; letter-spacing: 2px; font-family: 'Poppins', sans-serif; font-weight: 700; outline: none; }
+    .pnr-input-group button { background: var(--secondary); color: white; border: none; padding: 0 28px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.2s; }
+    .pnr-input-group button:hover { background: var(--secondary-dark); }
+
+    .pnr-result { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; max-width: 750px; margin: 0 auto; }
+    .result-header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .pnr-display .pnr-num { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 900; letter-spacing: 3px; }
+    .pnr-display .pnr-sub { font-size: 12px; opacity: 0.7; margin-bottom: 4px; }
+
+    .route-section { padding: 24px 28px; border-bottom: 2px dashed var(--border); }
+    .route-visual { display: flex; align-items: center; }
+    .rv-point { }
+    .rv-code { font-family: 'Poppins', sans-serif; font-size: 32px; font-weight: 900; }
+    .rv-name { font-size: 12px; color: var(--gray); }
+    .rv-time { font-size: 14px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .rv-line { flex: 1; margin: 0 20px; }
+    .rv-line .line { height: 3px; background: linear-gradient(to right, var(--primary), var(--secondary)); border-radius: 3px; margin-bottom: 8px; }
+    .rv-line .train-name { text-align: center; font-size: 13px; font-weight: 700; color: var(--dark); }
+    .rv-line .train-no { text-align: center; font-size: 11px; color: var(--gray); }
+    .rv-point.right { text-align: right; }
+
+    .detail-grid { display: grid; grid-template-columns: repeat(4, 1fr); padding: 18px 28px; border-bottom: 1px solid var(--border); gap: 16px; }
+    .d-item { }
+    .d-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .d-value { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; }
+
+    .passenger-section { padding: 20px 28px; }
+    .passenger-section h3 { font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+    .p-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .p-row:last-child { border-bottom: none; }
+    .p-num { width: 26px; height: 26px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .p-seat-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-left: auto; }
+    .p-status-badge { background: #d1fae5; color: #065f46; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+
+    .result-footer { background: #f8fafc; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .total-fare { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 900; color: var(--primary); }
+
+    @media (max-width: 600px) {
+        .detail-grid { grid-template-columns: repeat(2, 1fr); }
+        .rv-code { font-size: 24px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pnr-page">
+    <div class="pnr-hero">
+        <h1>📋 Check PNR Status</h1>
+        <p>Enter your 10-digit PNR number to check current booking status</p>
+        <form method="POST">
+            <div class="pnr-input-group">
+                <input type="text" name="pnr" placeholder="Enter PNR Number" maxlength="10" pattern="[0-9]{10}"
+                       value="{{ request.form.get('pnr', '') }}" required>
+                <button type="submit"><i class="fas fa-search"></i> CHECK</button>
+            </div>
+        </form>
+    </div>
+
+    {% if booking %}
+    <div class="pnr-result">
+        <div class="result-header">
+            <div class="pnr-display">
+                <div class="pnr-sub">PNR Number</div>
+                <div class="pnr-num">{{ booking.pnr }}</div>
+            </div>
+            {% if booking.status == 'Confirmed' %}
+                <span class="status-badge status-confirmed" style="font-size:14px;padding:8px 20px;">✅ CONFIRMED</span>
+            {% else %}
+                <span class="status-badge status-cancelled" style="font-size:14px;padding:8px 20px;">❌ CANCELLED</span>
+            {% endif %}
+        </div>
+
+        <div class="route-section">
+            <div class="route-visual">
+                <div class="rv-point">
+                    <div class="rv-code">{{ booking.from[:3].upper() }}</div>
+                    <div class="rv-name">{{ booking.from }}</div>
+                    <div class="rv-time">{{ booking.date }}</div>
+                </div>
+                <div class="rv-line">
+                    <div class="line"></div>
+                    <div class="train-name">{{ booking.train_name }}</div>
+                    <div class="train-no">Train No: {{ booking.train_no }}</div>
+                </div>
+                <div class="rv-point right">
+                    <div class="rv-code">{{ booking.to[:3].upper() }}</div>
+                    <div class="rv-name">{{ booking.to }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <div class="d-item">
+                <div class="d-label">Class</div>
+                <div class="d-value" style="color:var(--primary);">{{ booking.class }}</div>
+            </div>
+            <div class="d-item">
+                <div class="d-label">Date of Journey</div>
+                <div class="d-value">{{ booking.date }}</div>
+            </div>
+            <div class="d-item">
+                <div class="d-label">Passengers</div>
+                <div class="d-value">{{ booking.passengers_count }}</div>
+            </div>
+            <div class="d-item">
+                <div class="d-label">Chart Status</div>
+                <div class="d-value" style="color:var(--warning);font-size:13px;">Not Prepared</div>
+            </div>
+        </div>
+
+        <div class="passenger-section">
+            <h3>Passenger Details</h3>
+            {% for p in booking.passengers %}
+            <div class="p-row">
+                <div class="p-num">{{ loop.index }}</div>
+                <div style="flex:2;font-weight:600;">{{ p.name }}</div>
+                <div style="color:var(--gray);">{{ p.age }} yrs</div>
+                <div style="color:var(--gray);">{{ p.gender }}</div>
+                <span class="p-seat-badge">{{ p.seat }}</span>
+                <span class="p-status-badge">CNF</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="result-footer">
+            <div>
+                <div style="font-size:12px;color:var(--gray);">Total Fare Paid</div>
+                <div class="total-fare">₹{{ booking.fare }}</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button onclick="window.print()" class="btn btn-primary btn-sm"><i class="fas fa-print"></i> Print</button>
+                {% if session.user %}
+                <a href="/my_bookings" class="btn btn-outline btn-sm">My Bookings</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- HELP TEXT -->
+    <div style="text-align:center;margin-top:24px;color:var(--gray);font-size:14px;">
+        <i class="fas fa-info-circle"></i>
+        PNR is a 10-digit number found on your ticket or booking confirmation email.
+    </div>
+</div>
+{% endblock %}
