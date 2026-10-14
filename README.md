@@ -59,6 +59,7 @@ TRAIN-BOOKING/
 
 ## ⚙️ Run Locally
 
+
 ### 1. Clone the repository
 
 ```bash
@@ -104,22 +105,18 @@ Open the local URL printed by Flask in your terminal (commonly `http://127.0.0.1
 
 Stop the server with `Ctrl+C`.
 
+<img width="1366" height="527" alt="p22" src="https://github.com/user-attachments/assets/fa191264-48b2-4ac7-a7f9-f7cdcabe071e" />
+
+
 ## 🖼️ Screenshots
+<img width="1227" height="639" alt="p23" src="https://github.com/user-attachments/assets/5b212577-43e5-43a8-8d1c-fd73789aa014" />
 
-No application screenshot image files were present in the repository when this README was prepared, so no mock images are presented as real screenshots.
+<img width="1199" height="639" alt="p24" src="https://github.com/user-attachments/assets/cde8ad6a-05c2-4e2a-a435-6fe7a487fc91" />
 
-To add genuine screenshots:
 
-1. Run the application locally and open the home page.
-2. Capture the home/train-search page, search results, booking form, ticket view, and PNR status page.
-3. Add the image files to a folder such as `screenshots/`.
-4. Embed each image here using a relative path, for example:
 
-```md
-![Train search page](screenshots/train-search.png)
-![Booking page](screenshots/booking.png)
-![PNR status page](screenshots/pnr-status.png)
-```
+
+
 
 ## 🗃️ Data Storage
 
